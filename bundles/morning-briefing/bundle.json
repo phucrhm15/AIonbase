@@ -1,0 +1,96 @@
+{
+  "bundle": {
+    "id": "morning-briefing",
+    "name": "Morning Briefing",
+    "tagline": "Full daily market brief in one run",
+    "description": "Parallel news/sentiment feeds, deep-dive search on the top story, structured brief with citations.",
+    "source": "https://agentic.market/bundles/morning-briefing",
+    "estimated_cost_usdc": {
+      "min": 0.04,
+      "max": 0.08,
+      "note": "Depends on feed endpoints; Exa + Parallel are ~0.017 USDC combined."
+    },
+    "success_rate_estimate": "4/5"
+  },
+  "inputs": {
+    "date": {
+      "type": "string",
+      "required": false,
+      "description": "Briefing date label, default today"
+    },
+    "focus": {
+      "type": "string",
+      "required": false,
+      "description": "Optional theme override, e.g. macro, AI, crypto"
+    }
+  },
+  "services": {
+    "seerium_global_pulse": {
+      "provider": "Seerium",
+      "role": "World + AI headlines",
+      "price_usdc": null,
+      "discover_via": "circle services search \"Seerium\" OR agentic.market bundle page"
+    },
+    "toon_market_news": {
+      "provider": "toon.haus",
+      "role": "Markets + macro news",
+      "price_usdc": null,
+      "discover_via": "circle services search \"toon market news\""
+    },
+    "orbis_crypto_sentiment": {
+      "provider": "Orbis",
+      "role": "Crypto sentiment scores + headlines",
+      "price_usdc": null,
+      "discover_via": "circle services search \"orbis sentiment\" OR orbisapi.com"
+    },
+    "exa_neural_search": {
+      "provider": "Exa",
+      "resource": "https://api.exa.ai/search",
+      "price_usdc": 0.007,
+      "chain": "BASE"
+    },
+    "parallel_search": {
+      "provider": "Parallel",
+      "resource": "https://parallelmpp.dev/api/search",
+      "price_usdc": 0.01,
+      "chain": "BASE"
+    }
+  },
+  "workflow": [
+    {
+      "id": "preflight",
+      "type": "check",
+      "actions": ["circle wallet status", "circle wallet balance BASE", "confirm >= 0.08 USDC recommended"]
+    },
+    {
+      "id": "step_1_parallel_feeds",
+      "type": "parallel",
+      "run": ["seerium_global_pulse", "toon_market_news", "orbis_crypto_sentiment"],
+      "on_error": "if seerium fails continue with toon + orbis only"
+    },
+    {
+      "id": "step_2_pick_top_story",
+      "type": "transform",
+      "logic": "Cross-source signal, market impact, recency"
+    },
+    {
+      "id": "step_3_parallel_search",
+      "type": "parallel",
+      "run": ["exa_neural_search", "parallel_search"],
+      "params": {
+        "exa": { "type": "neural", "category": "news", "numResults": 5 },
+        "parallel": { "query": "top_story_title" }
+      }
+    },
+    {
+      "id": "step_4_synthesize",
+      "type": "synthesize",
+      "sections": ["World", "Markets", "AI", "Crypto", "Deep dive", "Sources"]
+    }
+  ],
+  "failure_policy": {
+    "seerium_fails": "use toon.haus + Orbis only",
+    "exa_answer_fails": "synthesize deep dive from search results",
+    "any_feed_fails": "note gap in brief, do not hallucinate"
+  }
+}

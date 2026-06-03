@@ -1,0 +1,39 @@
+{
+  "wallet": {
+    "chain": "BASE",
+    "type": "agent"
+  },
+  "endpoints": {
+    "exa_search": {
+      "url": "https://api.exa.ai/search",
+      "method": "POST",
+      "chain": "BASE",
+      "body_template": {
+        "query": "{{top_story_query}}",
+        "type": "neural",
+        "category": "news",
+        "numResults": 5
+      }
+    },
+    "parallel_search": {
+      "url": "https://parallelmpp.dev/api/search",
+      "method": "POST",
+      "chain": "BASE",
+      "body_template": {
+        "query": "{{top_story_query}}"
+      }
+    },
+    "seerium_global_pulse": {
+      "url": null,
+      "note": "Run: circle services search \"Seerium\" then circle services inspect <url>"
+    },
+    "toon_market_news": {
+      "url": null,
+      "note": "Run: circle services search \"toon\" then pick Market News endpoint"
+    },
+    "orbis_crypto_sentiment": {
+      "url": null,
+      "note": "Run: circle services search \"orbis\" — candidate: orbisapi.com marketplace"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "base-mcp": {
+      "url": "https://mcp.base.org"
+    },
+    "base-docs": {
+      "url": "https://docs.base.org/mcp"
+    }
+  }
+}
